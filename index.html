@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EQ intro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    :root,[data-theme="light"]{
+      --bg:#f7f6f2;--surface:#f9f8f5;--surface2:#fbfbf9;--offset:#f3f0ec;
+      --divider:#dcd9d5;--border:#d4d1ca;
+      --text:#28251d;--muted:#7a7974;--faint:#bab9b4;
+      --primary:#01696f;--primary-hl:#cedcd8;
+      --shadow-sm:0 1px 2px oklch(0.2 0.01 80/.06);
+      --shadow-md:0 4px 12px oklch(0.2 0.01 80/.08);
+      --r-sm:.375rem;--r-md:.5rem;--r-lg:.75rem;--r-full:9999px;
+      --trans:180ms cubic-bezier(.16,1,.3,1);
+      --t-xs:clamp(.75rem,.7rem + .25vw,.875rem);
+      --t-sm:clamp(.875rem,.8rem + .35vw,1rem);
+      --t-base:clamp(1rem,.95rem + .25vw,1.125rem);
+      --t-lg:clamp(1.125rem,1rem + .75vw,1.5rem);
+      --t-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+      --t-2xl:clamp(1.8rem,1rem + 2.5vw,2.8rem);
+    }
+    [data-theme="dark"]{
+      --bg:#171614;--surface:#1c1b19;--surface2:#201f1d;--offset:#1d1c1a;
+      --divider:#262523;--border:#393836;
+      --text:#cdccca;--muted:#797876;--faint:#5a5957;
+      --primary:#4f98a3;--primary-hl:#313b3b;
+      --shadow-sm:0 1px 2px oklch(0 0 0/.2);--shadow-md:0 4px 12px oklch(0 0 0/.3);
+    }
+    @media(prefers-color-scheme:dark){:root:not([data-theme]){
+      --bg:#171614;--surface:#1c1b19;--surface2:#201f1d;--offset:#1d1c1a;
+      --divider:#262523;--border:#393836;
+      --text:#cdccca;--muted:#797876;--faint:#5a5957;
+      --primary:#4f98a3;--primary-hl:#313b3b;
+    }}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth;scroll-padding-top:70px}
+    body{min-height:100dvh;font-family:'Noto Sans TC',sans-serif;font-size:var(--t-base);
+      color:var(--text);background:var(--bg);line-height:1.7}
+    h1,h2,h3,h4{text-wrap:balance;line-height:1.2}
+    p,li{text-wrap:pretty}
+    button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+    .wrap{max-width:960px;margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}
+    header{position:sticky;top:0;z-index:100;
+      background:oklch(from var(--bg) l c h/.9);backdrop-filter:blur(12px);
+      border-bottom:1px solid oklch(from var(--text) l c h/.08);padding:.75rem 0}
+    .hdr{display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:.75rem}
+    .logo-txt{font-size:var(--t-lg);font-weight:700;letter-spacing:-.02em}
+    .logo-sub{font-size:var(--t-xs);color:var(--muted)}
+    .toggle{padding:.5rem;border-radius:var(--r-md);color:var(--muted);
+      transition:color var(--trans),background var(--trans)}
+    .toggle:hover{color:var(--text);background:oklch(from var(--text) l c h/.06)}
+    .hero{padding:clamp(3rem,8vw,5rem) 0 clamp(2rem,5vw,3.5rem)}
+    .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--primary-hl);
+      color:var(--primary);font-size:var(--t-xs);font-weight:600;letter-spacing:.06em;
+      text-transform:uppercase;padding:.2rem .75rem;border-radius:var(--r-full);margin-bottom:1.5rem}
+    .hero h1{font-size:var(--t-2xl);font-weight:700;letter-spacing:-.03em;margin-bottom:1rem}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:2rem;margin-top:2rem}
+    .stat-val{font-size:var(--t-xl);font-weight:700;color:var(--primary)}
+    .stat-lbl{font-size:var(--t-xs);color:var(--muted);margin-top:.2rem}
+    section{padding:clamp(2.5rem,6vw,4rem) 0;border-top:1px solid var(--divider)}
+    .sec-label{font-size:var(--t-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+      color:var(--primary);margin-bottom:.6rem}
+    .sec-title{font-size:var(--t-xl);font-weight:700;letter-spacing:-.02em;margin-bottom:.75rem}
+    .sec-desc{font-size:var(--t-base);color:var(--muted);max-width:58ch;margin-bottom:2rem}
+    .steps{display:grid;gap:1rem}
+    .step{display:grid;grid-template-columns:44px 1fr;gap:1rem;align-items:start;
+      background:var(--surface);border:1px solid oklch(from var(--text) l c h/.07);
+      border-radius:var(--r-lg);padding:1.25rem}
+    .step-n{width:36px;height:36px;border-radius:var(--r-full);flex-shrink:0;
+      background:var(--primary-hl);color:var(--primary);font-weight:700;font-size:var(--t-sm);
+      display:flex;align-items:center;justify-content:center}
+    .step h3{font-size:var(--t-base);font-weight:600;margin-bottom:.4rem}
+    .step p{font-size:var(--t-sm);color:var(--muted);line-height:1.65}
+    .chip{display:inline;font-family:'JetBrains Mono',monospace;
+      background:oklch(from var(--primary) l c h/.1);color:var(--primary);
+      font-size:.8em;padding:.1em .4em;border-radius:var(--r-sm)}
+    .tbl-wrap{overflow-x:auto;margin-top:1.5rem}
+    .tbl-card{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.08);
+      border-radius:var(--r-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+    .tbl-head{padding:.75rem 1.25rem .4rem;font-weight:600}
+    .tbl-sub{padding:0 1.25rem .75rem;font-size:var(--t-xs);color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+    th{text-align:left;padding:.6rem 1rem;font-size:var(--t-xs);font-weight:600;
+      letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border)}
+    td{padding:.6rem 1rem;border-bottom:1px solid oklch(from var(--text) l c h/.05)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:oklch(from var(--text) l c h/.025)}
+    .tag{font-size:var(--t-xs);font-weight:600;padding:.15em .55em;border-radius:var(--r-sm)}
+    .tag-a{color:#964219;background:oklch(from #964219 l c h/.12)}
+    .tag-s{color:#006494;background:oklch(from #006494 l c h/.12)}
+    .legend{display:flex;flex-wrap:wrap;gap:1.25rem;margin-bottom:1.25rem;align-items:center}
+    .legend-item{display:flex;align-items:center;gap:.5rem;font-size:var(--t-sm)}
+    .leg-line{width:28px;height:3px;border-radius:2px;flex-shrink:0}
+    .leg-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;
+      background:#e05c00;border:2px solid #fff;box-shadow:0 0 0 1.5px #e05c00}
+    .tab-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+    .tab{padding:.4rem 1rem;border-radius:var(--r-full);font-size:var(--t-sm);font-weight:500;
+      color:var(--muted);background:var(--offset);
+      border:1px solid oklch(from var(--text) l c h/.08);
+      transition:color var(--trans),background var(--trans),border-color var(--trans)}
+    .tab:hover{color:var(--text);background:var(--surface2)}
+    .tab.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .chart-card{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.08);
+      border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--shadow-sm)}
+    .chart-card h3{font-size:var(--t-base);font-weight:600;margin-bottom:.5rem}
+    .chart-wrap{position:relative;height:300px}
+    .modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));
+      gap:1rem;margin-top:1.5rem}
+    .mc{background:var(--surface);border:1px solid oklch(from var(--text) l c h/.07);
+      border-radius:var(--r-lg);padding:1.25rem;box-shadow:var(--shadow-sm);
+      transition:box-shadow var(--trans),transform var(--trans)}
+    .mc:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+    .mc h3{font-size:var(--t-base);font-weight:600;margin-bottom:.75rem;color:var(--primary)}
+    .mc-mini{height:60px;position:relative;margin-top:.75rem}
+    footer{padding:2.5rem 0;border-top:1px solid var(--divider);text-align:center;
+      font-size:var(--t-xs);color:var(--faint)}
+    @media(max-width:600px){
+      .step{grid-template-columns:1fr}
+      .hero-meta{gap:1.25rem}
+    }
+  </style>
+</head>
+<body>
+<header><div class="wrap"><div class="hdr">
+  <div class="logo">
+    <svg color="var(--primary)" width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="1" y="13" width="4" height="12" rx="1.5" fill="currentColor" opacity=".35"/>
+      <rect x="7" y="7" width="4" height="18" rx="1.5" fill="currentColor" opacity=".6"/>
+      <rect x="13" y="1" width="4" height="24" rx="1.5" fill="currentColor"/>
+      <rect x="19" y="9" width="4" height="16" rx="1.5" fill="currentColor" opacity=".6"/>
+    </svg>
+    <div>
+      <div class="logo-txt">EQ intro</div>
+      <div class="logo-sub">等化器系統設定說明文件</div>
+    </div>
+  </div>
+  <button class="toggle" data-theme-toggle aria-label="切換主題">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+    </svg>
+  </button>
+</div></div></header>
+
+<main>
+  <div class="hero"><div class="wrap">
+    <div class="badge">技術規格文件</div>
+    <h1>EQ 等化器<br>頻率設定系統</h1>
+    <div class="hero-meta">
+      <div><div class="stat-val">8</div><div class="stat-lbl">內建 EQ 模式</div></div>
+      <div><div class="stat-val">15</div><div class="stat-lbl">頻率節點</div></div>
+      <div><div class="stat-val">50 Hz – 20 kHz</div><div class="stat-lbl">頻率範圍</div></div>
+    </div>
+  </div></div>
+
+  <section><div class="wrap">
+    <div class="sec-label">核心機制</div>
+    <h2 class="sec-title">微調邏輯說明</h2>
+    <p class="sec-desc">由於現行系統無法一對一的滿足客戶要的 band，所以以微調的方式接近客戶想要的。以 BassBooster 為範例說明調整的邏輯。</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div>
+        <h3>近似取代</h3>
+        <p>當系統沒有客戶指定的頻率時，改用最靠近的頻率節點，套用相同目標值。<br>
+          例：<span class="chip">160 Hz 預想是 5，但系統沒有 160 Hz，所以最靠近的 156 Hz 改成 5</span></p>
+      </div></div>
+      <div class="step"><div class="step-n">2</div><div>
+        <h3>平滑處理</h3>
+        <p>兩個關鍵頻率之間，按比例漸進設定中間節點，避免曲線突兀跳變。<br>
+          例：<span class="chip">由於 429 → 1150，要從 0 → −6，所以 622 改成 −1、880 改成 −4（平滑處理）</span></p>
+      </div></div>
+      <div class="step"><div class="step-n">3</div><div>
+        <h3>保重關鍵值</h3>
+        <p>確保關鍵轉折頻率附近的節點也達到目標值，以「保重」該頻率點的增益。<br>
+          例：<span class="chip">由於 3078 Hz 要 −10，所以 2500 就直接設定 −10；3500、5000 同上，才可以保重 3078 也為 −10</span></p>
+      </div></div>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-card">
+        <div class="tbl-head">BassBooster — 系統微調值對照表</div>
+        <div class="tbl-sub">客戶需求頻率 vs. 系統實際設定頻率</div>
+        <table>
+          <thead><tr><th>客戶期望</th><th>系統頻率</th><th>系統設定值</th><th>處理方式</th><th>原文說明</th></tr></thead>
+          <tbody>
+            <tr><td>160 Hz = 5</td><td>156 Hz</td><td>5.0</td><td><span class="tag tag-a">近似取代</span></td><td>系統沒有 160 Hz，最靠近的 156 Hz 改成 5</td></tr>
+            <tr><td>50 / 100 Hz</td><td>50 / 100 Hz</td><td>5.0 / 4.0</td><td><span class="tag tag-a">直接對應</span></td><td>直接設定</td></tr>
+            <tr><td>220 / 311 Hz</td><td>220 / 311 Hz</td><td>3.0 / 1.0</td><td><span class="tag tag-a">直接對應</span></td><td>直接設定</td></tr>
+            <tr><td>429 Hz = 0</td><td>440 Hz</td><td>0.0</td><td><span class="tag tag-a">近似取代</span></td><td>系統沒有 427 Hz，440 Hz 改成 0</td></tr>
+            <tr><td>—</td><td>622 Hz</td><td>−1.0</td><td><span class="tag tag-s">平滑處理</span></td><td>429→1150，0→−6，所以 622 改成 −1</td></tr>
+            <tr><td>—</td><td>880 Hz</td><td>−4.0</td><td><span class="tag tag-s">平滑處理</span></td><td>改成 −4（平滑處理）</td></tr>
+            <tr><td>1150 Hz = −6</td><td>1250 Hz</td><td>−6.0</td><td><span class="tag tag-a">近似取代</span></td><td>系統沒有 1150 Hz，1250 改成 −6</td></tr>
+            <tr><td>—</td><td>1750 Hz</td><td>−8.0</td><td><span class="tag tag-s">平滑處理</span></td><td>1250→3078，−6→−10，所以做平滑處理</td></tr>
+            <tr><td>3078 Hz = −10</td><td>2500 Hz</td><td>−10.0</td><td><span class="tag tag-s">保重關鍵值</span></td><td>由於 3078 Hz 要 −10，2500 直接設定 −10</td></tr>
+            <tr><td>—</td><td>3500 Hz</td><td>−10.0</td><td><span class="tag tag-s">保重關鍵值</span></td><td>同上設定成 −10，才可以保重 3078 也為 −10</td></tr>
+            <tr><td>8238 Hz = −10</td><td>5000 Hz</td><td>−10.0</td><td><span class="tag tag-s">保重關鍵值</span></td><td>8238 要為 −10，所以改成 −10</td></tr>
+            <tr><td>—</td><td>10000 / 20000 Hz</td><td>−10.0</td><td><span class="tag tag-s">保重關鍵值</span></td><td>同上</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="sec-label">系統中各個模式的設定值</div>
+    <h2 class="sec-title">各模式 EQ 頻率曲線</h2>
+    <p class="sec-desc">點選模式查看曲線。</p>
+    <div class="tab-row" id="tabs"></div>
+    <div class="chart-card">
+      <h3 id="chartTitle"></h3>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="leg-line" id="legLine"></div>
+          <span>系統設定值（15 個頻率節點）</span>
+        </div>
+        <div class="legend-item">
+          <div class="leg-dot"></div>
+          <span>客人需求值（160 / 429 / 1150 / 3078 / 8238 Hz）</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="sec-label">模式總覽</div>
+    <h2 class="sec-title">系統內建 8 種 EQ 模式</h2>
+    <p class="sec-desc">各模式名稱與頻率設定值均直接取自文件原始資料。</p>
+    <div class="modes" id="modesGrid"></div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  EQ intro · 系統頻率節點：50 / 100 / 156 / 220 / 311 / 440 / 622 / 880 / 1250 / 1750 / 2500 / 3500 / 5000 / 10000 / 20000 Hz
+</div></footer>
+
+<script>
+// ── Theme toggle ──────────────────────────────────────────────
+(function(){
+  const btn = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let mode = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', mode);
+  btn && btn.addEventListener('click', () => {
+    mode = mode === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', mode);
+    btn.innerHTML = mode === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    rebuildMain();
+    rebuildMinis();
+  });
+})();
+
+// ── Data ──────────────────────────────────────────────────────
+// System: actual Hz values as x, dB as y — use {x, y} with logarithmic axis
+const SYS_HZ = [50,100,156,220,311,440,622,880,1250,1750,2500,3500,5000,10000,20000];
+
+const SYS_RAW = {
+  FLAT:        [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  Rock:        [0,0,3.8,3,3,3.5,1,-3,-5,-3,-1,5,5,5,5],
+  Pop:         [0,3,4.3,0,-1,-5.5,-5,-4,-4.3,0,3,4,4.5,5,0],
+  Classic:     [2,2,5,1,0,2.5,1.5,1,0,0,0,0,3,3,3],
+  'Hip-Hop':   [4,5,4.8,4,1,0,-1,-3,-5,-1,3,4,4,5,0],
+  Country:     [3,4,5,5,4,4,3,1.5,0,1,3.5,4,3.5,3.5,3.5],
+  Mariachi:    [0,0,5,0,2,4.5,0,0,3,3,3,3,4,5,0],
+  BassBooster: [5,4,5,3,1,0,-1,-4,-6,-8,-10,-10,-10,-10,-10]
+};
+
+// Customer: actual Hz values for accurate x placement
+const CUST_HZ = [160, 429, 1150, 3078, 8238];
+const CUST_RAW = {
+  FLAT:        [0,    0,    0,     0,    0   ],
+  Rock:        [3.75, 3.5,  -5,    0,    5   ],
+  Pop:         [4.25, -5.5, -4.25, 3.5,  4.75],
+  Classic:     [5,    2.5,  0,     0,    3   ],
+  'Hip-Hop':   [4.75, 0,    -5,    2.5,  3   ],
+  Country:     [5,    4,    0,     4,    3.5 ],
+  Mariachi:    [5,    4.5,  3,     3,    4.5 ],
+  BassBooster: [5,    0,    -6,    -10,  -10 ]
+};
+
+// Build {x, y} arrays
+function sysXY(key) {
+  return SYS_HZ.map((hz, i) => ({ x: hz, y: SYS_RAW[key][i] }));
+}
+function custXY(key) {
+  return CUST_HZ.map((hz, i) => ({ x: hz, y: CUST_RAW[key][i] }));
+}
+
+const COLORS = {
+  FLAT:'#7a7974', Rock:'#a12c7b', Pop:'#da7101', Classic:'#437a22',
+  'Hip-Hop':'#006494', Country:'#d19900', Mariachi:'#7a39bb', BassBooster:'#01696f'
+};
+const CUST_COLOR = '#e05c00';
+const KEYS = Object.keys(SYS_RAW);
+
+let active = KEYS[0];
+let mainChartObj = null;
+const miniObjs = {};
+
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+// X-axis tick values to display (system Hz nodes)
+const X_TICKS = SYS_HZ;
+
+function chartOptions(isMain) {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: isMain ? 400 : 300, easing: 'easeInOutQuart' },
+    plugins: {
+      legend: { display: false },
+      tooltip: isMain ? {
+        backgroundColor: css('--surface'),
+        titleColor: css('--text'),
+        bodyColor: css('--muted'),
+        borderColor: css('--border'),
+        borderWidth: 1,
+        padding: 10,
+        callbacks: {
+          title: items => items[0].raw.x + ' Hz',
+          label: item => {
+            const v = item.raw.y;
+            const lbl = item.datasetIndex === 1 ? '客人需求值' : '系統設定值';
+            return ' ' + lbl + ': ' + (v > 0 ? '+' : '') + v + ' dB';
+          }
+        }
+      } : { enabled: false }
+    },
+    scales: {
+      x: {
+        type: 'logarithmic',
+        min: 40,
+        max: 25000,
+        grid: { color: css('--border') + '55' },
+        afterBuildTicks: isMain ? function(axis) {
+          axis.ticks = SYS_HZ.map(v => ({ value: v }));
+        } : undefined,
+        ticks: isMain ? {
+          color: css('--muted'),
+          font: { size: 11 },
+          maxRotation: 45,
+          autoSkip: false,
+          callback: function(val) {
+            const nice = {50:'50',100:'100',156:'156',220:'220',311:'311',440:'440',
+              622:'622',880:'880',1250:'1250',1750:'1750',2500:'2500',
+              3500:'3500',5000:'5k',10000:'10k',20000:'20k'};
+            return nice[val] !== undefined ? nice[val] : null;
+          }
+        } : { display: false },
+        title: isMain ? { display: true, text: 'Hz', color: css('--muted'), font: { size: 11 } } : { display: false }
+      },
+      y: {
+        min: -12, max: 8,
+        grid: isMain ? { color: css('--border') + '55' } : { display: false },
+        ticks: isMain ? {
+          color: css('--muted'), font: { size: 11 },
+          callback: v => (v > 0 ? '+' : '') + v + ' dB',
+          stepSize: 2
+        } : { display: false },
+        title: isMain ? { display: true, text: 'dB', color: css('--muted'), font: { size: 11 } } : { display: false }
+      }
+    }
+  };
+}
+
+function buildMainChart(key) {
+  const col = COLORS[key];
+  document.getElementById('chartTitle').textContent = key;
+  document.getElementById('legLine').style.background = col;
+
+  const canvas = document.getElementById('mainChart');
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, col + '44');
+  grad.addColorStop(1, col + '06');
+
+  mainChartObj = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          // System line
+          label: '系統設定值',
+          data: sysXY(key),
+          borderColor: col,
+          backgroundColor: grad,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: col,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointHoverRadius: 6,
+          showLine: true,
+          fill: true,
+          tension: 0.35,
+          order: 2
+        },
+        {
+          // Customer dots — placed at actual Hz positions, no line
+          label: '客人需求值',
+          data: custXY(key),
+          borderColor: 'transparent',
+          backgroundColor: CUST_COLOR,
+          pointRadius: 8,
+          pointHoverRadius: 10,
+          pointBackgroundColor: CUST_COLOR,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          showLine: false,
+          order: 1
+        }
+      ]
+    },
+    options: chartOptions(true)
+  });
+}
+
+function rebuildMain() {
+  if (mainChartObj) { mainChartObj.destroy(); mainChartObj = null; }
+  buildMainChart(active);
+}
+
+// ── Tabs ──────────────────────────────────────────────────────
+const tabRow = document.getElementById('tabs');
+KEYS.forEach(k => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (k === active ? ' on' : '');
+  b.textContent = k;
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    active = k;
+    rebuildMain();
+  });
+  tabRow.appendChild(b);
+});
+
+// ── Mini charts ───────────────────────────────────────────────
+const modesGrid = document.getElementById('modesGrid');
+KEYS.forEach(k => {
+  const div = document.createElement('div'); div.className = 'mc';
+  div.innerHTML = `<h3>${k}</h3><div class="mc-mini"><canvas id="mini-${k}"></canvas></div>`;
+  modesGrid.appendChild(div);
+  setTimeout(() => buildMini(k), 0);
+});
+
+function buildMini(k) {
+  const el = document.getElementById('mini-' + k);
+  if (!el) return;
+  if (miniObjs[k]) { miniObjs[k].destroy(); }
+  const col = COLORS[k];
+  miniObjs[k] = new Chart(el.getContext('2d'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          data: sysXY(k),
+          borderColor: col, backgroundColor: col + '22',
+          borderWidth: 1.5, pointRadius: 0,
+          showLine: true, fill: true, tension: 0.4, order: 2
+        },
+        {
+          data: custXY(k),
+          backgroundColor: CUST_COLOR,
+          borderColor: '#fff', borderWidth: 1.5,
+          pointRadius: 3.5,
+          showLine: false, order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 300 },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: {
+        x: { type: 'logarithmic', min: 40, max: 25000, display: false },
+        y: { display: false, min: -12, max: 8 }
+      }
+    }
+  });
+}
+
+function rebuildMinis() { KEYS.forEach(k => buildMini(k)); }
+
+buildMainChart(active);
+</script>
+</body>
+</html>
